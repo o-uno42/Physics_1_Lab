@@ -1,8 +1,8 @@
 import numpy as np
 from color import Color, cprint
 
-def max_deviation(max, min):
-    return ((max - min) / 2)
+def max_deviation(values):
+    return ((np.max(values) - np.min(values)) / 2)
 
 def error(error_1, error_2):
     return(max(error_1, error_2))
@@ -16,14 +16,14 @@ diffs = np.abs(nominal - reading)
 e_lin = diffs.max()
 # Reproducibility error (same mass measured 5 times)
 masses = np.loadtxt("data/balance/trials_per_mass.csv", delimiter=",", skiprows=1)
-e_rip = max_deviation(masses.max(), masses.min())
+e_rip = max_deviation(masses)
 # Total error
 e_tot = e_lin + e_rip
 cprint("Check calibration balance", Color.GREEN)
 print(
-    f"[*] Linearity error (e_lin): {e_lin:.3f} g\n"
+    f"[*] Linearity error (e_lin):       {e_lin:.3f} g\n"
     f"[*] Reproducibility error (e_rip): {e_rip:.3f} g\n"
-    f"[*] Total error (e_tot): {e_tot:.3f} g"
+    f"[*] Total error (e_tot):           {e_tot:.3f} g"
 )
 cprint("---*---*---*---*---*---", Color.GREEN)
 
@@ -34,74 +34,46 @@ palmer_offset = -0.003 # -0.03 mm -> -0.003 cm
 cprint("Characteristics of the other instruments used", Color.MAGENTA)
 print(
     f"[*] caliber_err_sens: {caliber_err_sens}\n"
-    f"[*] palmer_err_sens: {palmer_err_sens}\n"
-    f"[*] palmer_offset: {palmer_offset}"
+    f"[*] palmer_err_sens:  {palmer_err_sens}\n"
+    f"[*] palmer_offset:    {palmer_offset}"
 )
 cprint("---*---*---*---*---*---", Color.MAGENTA)
 
 ## FIRST SOLID
+cprint("FIRST SOLID", Color.YELLOW)
 solid_1_masses, solid_1_d, solid_1_a, solid_1_b, solid_1_c = np.loadtxt(
     "data/balance/first_solid.csv", delimiter=",", skiprows=1, unpack=True
 )
 solid_1_mean_mass = solid_1_masses.mean()
-solid_1_max_dev = max_deviation(solid_1_masses.max(), solid_1_masses.min());
+solid_1_max_dev_mass = max_deviation(solid_1_masses)
 # Error
-solid_1_mass_error = error(solid_1_max_dev, e_tot)
-cprint("First solid mass", Color.YELLOW)
-print(
-    f"[*] 1st solid mean mass: {solid_1_mean_mass:.3f} g\n"
-    f"[*] 1st solid max deviation mass: {solid_1_max_dev:.3f} g\n"
-    # Final mass (same as mean value)
-    f"[*] 1st solid final mass: {solid_1_mean_mass:.3f} g\n"
-    # Error
-    f"[*] 1st solid error mass: {solid_1_mass_error:.3f} g"
-)
-cprint("---*---*---*---*---*---", Color.YELLOW)
-
+solid_1_mass_error = error(solid_1_max_dev_mass, e_tot)
 #Mean value of each side
 solid_1_mean_d = solid_1_d.mean()
 solid_1_mean_a = solid_1_a.mean()
 solid_1_mean_b = solid_1_b.mean()
 solid_1_mean_c = solid_1_c.mean()
-cprint("First solid sides", Color.YELLOW)
-print(
-    f"[*] 1st solid mean d: {solid_1_mean_d:.3f} cm\n"
-    f"[*] 1st solid mean a: {solid_1_mean_a:.3f} cm\n"
-    f"[*] 1st solid mean b: {solid_1_mean_b:.3f} cm\n"
-    f"[*] 1st solid mean c: {solid_1_mean_c:.3f} cm"
-)
 # Max deviation of each side
-solid_1_max_dev_d = max_deviation(solid_1_d.max(), solid_1_d.min())
-solid_1_max_dev_a = max_deviation(solid_1_a.max(), solid_1_a.min())
-solid_1_max_dev_b = max_deviation(solid_1_b.max(), solid_1_b.min())
-solid_1_max_dev_c = max_deviation(solid_1_c.max(), solid_1_c.min())
-print(
-    f"[*] 1st solid max dev d: {solid_1_max_dev_d:.3f} cm\n"
-    f"[*] 1st solid max dev a: {solid_1_max_dev_a:.3f} cm\n"
-    f"[*] 1st solid max dev b: {solid_1_max_dev_b:.3f} cm\n"
-    f"[*] 1st solid max dev c: {solid_1_max_dev_c:.3f} cm"
-)
+solid_1_max_dev_d = max_deviation(solid_1_d)
+solid_1_max_dev_a = max_deviation(solid_1_a)
+solid_1_max_dev_b = max_deviation(solid_1_b)
+solid_1_max_dev_c = max_deviation(solid_1_c)
 # Final values (Adding the offset to sides measured with Palmer)
 solid_1_final_d = solid_1_mean_d
 solid_1_final_a = solid_1_mean_a - palmer_offset
 solid_1_final_b = solid_1_mean_b - palmer_offset
 solid_1_final_c = solid_1_mean_c
-print(
-    f"[*] 1st solid final value d: {solid_1_final_d:.3f} cm\n"
-    f"[*] 1st solid final value a: {solid_1_final_a:.3f} cm\n"
-    f"[*] 1st solid final value b: {solid_1_final_b:.3f} cm\n"
-    f"[*] 1st solid final value c: {solid_1_final_c:.3f} cm"
-)
 # Error
 dd = error(solid_1_max_dev_d, caliber_err_sens)
 da = error(solid_1_max_dev_a, palmer_err_sens)
 db = error(solid_1_max_dev_b, palmer_err_sens)
 dc = error(solid_1_max_dev_c, caliber_err_sens)
+#Prints
 print(
-    f"[*] 1st solid error d: {dd:.3f} cm\n"
-    f"[*] 1st solid error a: {da:.3f} cm\n"
-    f"[*] 1st solid error b: {db:.3f} cm\n"
-    f"[*] 1st solid error c: {dc:.3f} cm"
+    f"[*] Mean Values:    (*) Mass: {solid_1_mean_mass:.3f} g (*) d [Caliber]:  {solid_1_mean_d:.3f} cm (*) a [Palmer]:  {solid_1_mean_a:.3f} cm (*) b [Palmer]:  {solid_1_mean_b:.3f} cm (*) c [Caliber]:  {solid_1_mean_c:.3f}\n"
+    f"[*] Max deviation:  (*) Mass: {solid_1_max_dev_mass:.3f} g (*) d [Caliber]:  {solid_1_max_dev_d:.3f} cm (*) a [Palmer]:  {solid_1_max_dev_a:.3f} cm (*) b [Palmer]:  {solid_1_max_dev_b:.3f} cm (*) c [Caliber]:  {solid_1_max_dev_c:.3f}\n"
+    f"[*] Final Values:   (*) Mass: {solid_1_mean_mass:.3f} g (*) d [Caliber]:  {solid_1_final_d:.3f} cm (*) a [Palmer]:  {solid_1_final_a:.3f} cm (*) b [Palmer]:  {solid_1_final_b:.3f} cm (*) c [Caliber]:  {solid_1_final_c:.3f}\n"
+    f"[*] Error Values:   (*) Mass: {solid_1_mass_error:.3f} g (*) d [Caliber]:  {dd:.3f} cm (*) a [Palmer]:  {da:.3f} cm (*) b [Palmer]:  {db:.3f} cm (*) c [Caliber]:  {dc:.3f}"
 )
 cprint("---*---*---*---*---*---", Color.YELLOW)
 
@@ -116,18 +88,154 @@ dV_dc = abs((solid_1_final_a * solid_1_final_b) - (np.pi * (solid_1_final_d/2)**
 dV_dd = abs((np.pi/2) * solid_1_final_d * solid_1_final_c)
 # Volume uncertainty (linear propagation)
 solid_1_dV = (dV_da * da) + (dV_db * db) + (dV_dc * dc) + (dV_dd * dd)
-
 # Density
 solid_1_density = solid_1_mean_mass / solid_1_vol
 # Density uncertainty
-mass_e_rel = solid_1_mass_error / solid_1_mean_mass
-volume_e_rel = solid_1_dV / solid_1_vol
-d_density = solid_1_density * (mass_e_rel + volume_e_rel)
+solid_1_mass_e_rel = solid_1_mass_error / solid_1_mean_mass
+solid_2_volume_e_rel = solid_1_dV / solid_1_vol
+d_density = solid_1_density * (solid_1_mass_e_rel + solid_2_volume_e_rel)
 print(
-    f"[*] 1st solid mass: {solid_1_mean_mass:.3f} +- {solid_1_mass_error:.3f} cm^3\n"
-    f"[*] 1st solid volume: {solid_1_vol:.3f} +- {solid_1_dV:.3f} cm^3\n"
-    f"[*] 1st solid density: {solid_1_density:.3f} +- {d_density:.3f} g/cm^3"
+    f"[*] 1st solid mass:             {solid_1_mean_mass:.3f} +- {solid_1_mass_error:.3f} g\n"
+    f"[*] 1st solid volume:           {solid_1_vol:.3f} +- {solid_1_dV:.3f} cm^3\n"
+    f"[*] 1st solid measured density: {solid_1_density:.3f} +- {d_density:.3f} g/cm^3\n"
+    f"[*] f(Arch):                    1,0005 (negligible)\n"
+    f"[*] 1st solid final density:    {solid_1_density:.3f} +- {d_density:.3f} g/cm^3"
 )
 cprint("---*---*---*---*---*---", Color.YELLOW)
 
 ## SECOND SOLID
+# Unpack csv
+cprint("SECOND SOLID", Color.YELLOW)
+solid_2_masses, solid_2_h, solid_2_d = np.loadtxt(
+    "data/balance/second_solid.csv", delimiter=",", skiprows=1, unpack=True
+)
+# Mean values
+solid_2_mean_mass = solid_2_masses.mean()
+solid_2_mean_h = solid_2_h.mean()
+solid_2_mean_d = solid_2_d.mean()
+# Max deviation
+solid_2_max_dev_mass = max_deviation(solid_2_masses)
+solid_2_max_dev_h = max_deviation(solid_2_h)
+solid_2_max_dev_d = max_deviation(solid_2_d)
+# Final values
+solid_2_final_mass = solid_2_mean_mass
+solid_2_final_h = solid_2_mean_h - palmer_offset
+solid_2_final_d = solid_2_mean_d - palmer_offset
+# Error
+solid_2_mass_error = error(solid_2_max_dev_mass, e_tot)
+solid_2_dd = error(solid_2_max_dev_d, palmer_err_sens)
+solid_2_dh = error(solid_2_max_dev_h, palmer_err_sens)
+# Prints
+print(
+    f"[*] Mean Values:    (*) Mass: {solid_2_mean_mass:.3f} g (*) h [Palmer]:  {solid_2_mean_h:.3f} cm (*) d [Palmer]:  {solid_2_mean_d:.3f} cm\n"
+    f"[*] Max deviation:  (*) Mass: {solid_2_max_dev_mass:.3f} g (*) h [Palmer]:  {solid_2_max_dev_h:.3f} cm (*) d [Palmer]:  {solid_2_max_dev_d:.3f} cm\n"
+    f"[*] Final Values:   (*) Mass: {solid_2_final_mass:.3f} g (*) h [Palmer]:  {solid_2_final_h:.3f} cm (*) d [Palmer]:  {solid_2_final_d:.3f} cm\n"
+    f"[*] Error Values:   (*) Mass: {solid_2_mass_error:.3f} g (*) h [Palmer]:  {solid_2_dh:.3f} cm (*) d [Palmer]:  {solid_2_dd:.3f} cm"
+)
+cprint("---*---*---*---*---*---", Color.YELLOW)
+cprint("Second solid results", Color.YELLOW)
+# Volume
+solid_2_vol =  (np.pi * (solid_2_final_d**2) * solid_2_final_h) / 4
+# Volume uncertainty
+solid_2_dV_dd = abs((np.pi * solid_2_final_d * solid_2_final_h) / 2)
+solid_2_dV_dh = abs(np.pi * (solid_2_final_d / 2)**2)
+solid_2_dV = ((solid_2_dV_dd * solid_2_dd) + (solid_2_dV_dh * solid_2_dh))
+# Density
+solid_2_density = solid_2_mean_mass / solid_2_vol
+solid_2_mass_e_rel = solid_2_mass_error / solid_2_mean_mass
+solid_2_volume_e_rel = solid_2_dV / solid_2_vol
+solid_2_d_density = solid_2_density * (solid_2_mass_e_rel + solid_2_volume_e_rel)
+print(
+    f"[*] 2nd solid mass:             {solid_2_mean_mass:.3f} +- {solid_2_mass_error:.3f} g \n"
+    f"[*] 2nd solid volume:           {solid_2_vol:.3f} +- {solid_2_dV:.3f} cm^3\n"
+    f"[*] 2nd solid measured density: {solid_2_density:.3f} +- {solid_2_d_density:.3f} g/cm^3\n"
+    f"[*] f(Arch):                    1,0005 (negligible)\n"
+    f"[*] 2nd solid final density:    {solid_2_density:.3f} +- {solid_2_d_density:.3f} g/cm^3"
+)
+cprint("---*---*---*---*---*---", Color.YELLOW)
+
+## SOLID - PYCNOMETER
+cprint("SOLID [2] - PYCNOMETER", Color.CYAN)
+# Unpack csv
+pyc_solid_ma, pyc_solid_m1, pyc_solid_m2, pyc_solid_m3 = np.loadtxt(
+    "data/balance/solid_pycnometer.csv", delimiter=",", skiprows=1, unpack=True
+)
+# Mean Values
+pyc_solid_mean_ma = pyc_solid_ma.mean()
+pyc_solid_mean_m1 = pyc_solid_m1.mean()
+pyc_solid_mean_m2 = pyc_solid_m2.mean()
+pyc_solid_mean_m3  = pyc_solid_m3.mean()
+
+# Max deviation
+pyc_solid_max_dev_ma = max_deviation(pyc_solid_ma)
+pyc_solid_max_dev_m1 = max_deviation(pyc_solid_m1)
+pyc_solid_max_dev_m2 = max_deviation(pyc_solid_m2)
+pyc_solid_max_dev_m3 = max_deviation(pyc_solid_m3)
+
+# Errors
+pyc_solid_error_ma = error(pyc_solid_max_dev_ma, e_tot)
+pyc_solid_error_m1 = error(pyc_solid_max_dev_m1, e_tot)
+pyc_solid_error_m2 = error(pyc_solid_max_dev_m2, e_tot)
+pyc_solid_error_m3 = error(pyc_solid_max_dev_m3, e_tot)
+
+print(
+    f"[*] Solid Pycno Mean Values:   (*) Ma : {pyc_solid_mean_ma:.3f} g (*) M1 {pyc_solid_mean_m1:.3f} g (*) M2: {pyc_solid_mean_m2:.3f} g (*) M3: {pyc_solid_mean_m3:.3f} g\n"
+    f"[*] Solid Pycno Max Deviation: (*) Ma : {pyc_solid_max_dev_ma:.3f} g (*) M1 {pyc_solid_max_dev_m1:.3f} g (*) M2: {pyc_solid_max_dev_m2:.3f} g (*) M3: {pyc_solid_max_dev_m3:.3f} g\n"
+    f"[*] Solid Pycno Final Values:  (*) Ma : {pyc_solid_mean_ma:.3f} g (*) M1 {pyc_solid_mean_m1:.3f} g (*) M2: {pyc_solid_mean_m2:.3f} g (*) M3: {pyc_solid_mean_m3:.3f} g\n"
+    f"[*] Solid Pycno Error Values:  (*) Ma : {pyc_solid_error_ma:.3f} g (*) M1 {pyc_solid_error_m1:.3f} g (*) M2: {pyc_solid_error_m2:.3f} g (*) M3: {pyc_solid_error_m3:.3f}"
+)
+cprint("---*---*---*---*---*---", Color.CYAN)
+cprint("Solid - pycnometer results", Color.CYAN)
+fT = 0.99824
+fArch = 0.99929
+dH2OT = 0.99997
+pyc_solid_density = pyc_solid_mean_m1 / (pyc_solid_mean_m2 - pyc_solid_mean_m3)
+pyc_solid_rel_density = pyc_solid_density * fT * fArch
+pyc_solid_final_density  = pyc_solid_rel_density * dH2OT
+print(
+    f"[*] Solid Pycno Rel Measured Density: {pyc_solid_density:.3f}\n"
+    f"[*] Solid Pycno Rel Density:          {pyc_solid_rel_density:.3f}\n"
+    f"[*] Solid Pycno Final Density:        {pyc_solid_final_density:.3f} g/cm^3"
+)
+cprint("---*---*---*---*---*---", Color.CYAN)
+
+## LIQUID - PYCNOMETER
+cprint("LIQUID - PYCNOMETER", Color.CYAN)
+# Unpack csv
+pyc_liquid_m1, pyc_liquid_m2, pyc_liquid_m3 = np.loadtxt(
+    "data/balance/liquid_pycnometer.csv", delimiter=",", skiprows=1, unpack=True
+)
+# Mean values
+pyc_liquid_mean_m1 = pyc_liquid_m1.mean()
+pyc_liquid_mean_m2 = pyc_liquid_m2.mean()
+pyc_liquid_mean_m3 = pyc_liquid_m3.mean()
+# Max deviation
+pyc_liquid_max_dev_m1 = max_deviation(pyc_liquid_m1)
+pyc_liquid_max_dev_m2 = max_deviation(pyc_liquid_m2)
+pyc_liquid_max_dev_m3 = max_deviation(pyc_liquid_m3)
+# Errors
+pyc_liquid_error_m1 = error(pyc_liquid_max_dev_m1, e_tot)
+pyc_liquid_error_m2 = error(pyc_liquid_max_dev_m2, e_tot)
+pyc_liquid_error_m3 = error(pyc_liquid_max_dev_m3, e_tot)
+# Prints
+print(
+    f"[*] Liquid Pycno Mean Values:   (*) M1 {pyc_liquid_mean_m1:.3f} g (*) M2: {pyc_liquid_mean_m2:.3f} g (*) M3: {pyc_liquid_mean_m3:.3f} g\n"
+    f"[*] Liquid Pycno Max Deviation: (*) M1 {pyc_liquid_max_dev_m1:.3f} g (*) M2: {pyc_liquid_max_dev_m2:.3f} g (*) M3: {pyc_liquid_max_dev_m3:.3f} g\n"
+    f"[*] Liquid Pycno Final Values:  (*) M1 {pyc_liquid_mean_m1:.3f} g (*) M2: {pyc_liquid_mean_m2:.3f} g (*) M3: {pyc_liquid_mean_m3:.3f} g\n"
+    f"[*] Liquid Pycno Error Values:  (*) M1 {pyc_liquid_error_m1:.3f} g (*) M2: {pyc_liquid_error_m2:.3f} g (*) M3: {pyc_liquid_error_m3:.3f}"
+)
+cprint("---*---*---*---*---*---", Color.CYAN)
+cprint("Liquid - pycnometer results", Color.CYAN)
+fT_2 = 0.99824
+fArch_2 = 1.00032
+dH2OT_2 = 0.99997
+pyc_liquid_density = (pyc_liquid_mean_m3 - pyc_liquid_mean_m1) / (pyc_liquid_mean_m2 - pyc_liquid_mean_m1)
+pyc_liquid_rel_density = pyc_liquid_density * fT_2 * fArch_2
+pyc_liquid_final_density  = pyc_liquid_rel_density * dH2OT_2
+print(
+    f"[*] Solid Pycno Rel Measured Density: {pyc_liquid_density:.3f}\n"
+    f"[*] Solid Pycno Rel Density:          {pyc_liquid_rel_density:.3f}\n"
+    f"[*] Solid Pycno Final Density:        {pyc_liquid_final_density:.3f} g/cm^3"
+)
+cprint("---*---*---*---*---*---", Color.CYAN)
+
