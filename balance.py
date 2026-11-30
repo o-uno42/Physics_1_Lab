@@ -186,16 +186,24 @@ print(
 )
 cprint("---*---*---*---*---*---", Color.CYAN)
 cprint("Solid - pycnometer results", Color.CYAN)
-fT = 0.99824
+fT = 0.99897
 fArch = 0.99929
 dH2OT = 0.99997
 pyc_solid_density = pyc_solid_mean_m1 / (pyc_solid_mean_m2 - pyc_solid_mean_m3)
 pyc_solid_rel_density = pyc_solid_density * fT * fArch
 pyc_solid_final_density  = pyc_solid_rel_density * dH2OT
+# Partial derivatives
+d_solid_dm1 = abs(1 / (pyc_solid_mean_m2 - pyc_solid_mean_m3))
+d_solid_dm2 = abs(-pyc_solid_mean_m1 / (pyc_solid_mean_m2 - pyc_solid_mean_m3)**2)
+d_solid_dm3 = abs(-pyc_solid_mean_m1 / (pyc_solid_mean_m2 - pyc_solid_mean_m3)**2)
+# Density uncertainty
+pyc_solid_d_density = (d_solid_dm1 * pyc_solid_error_m1) + (d_solid_dm2 * pyc_solid_error_m2) + (d_solid_dm3 * pyc_solid_error_m3)
+pyc_solid_d_density_dr = pyc_solid_d_density * fT * fArch
+pyc_solid_d_density_d = pyc_solid_d_density_dr * dH2OT
 print(
-    f"[*] Solid Pycno Rel Measured Density: {pyc_solid_density:.3f}\n"
-    f"[*] Solid Pycno Rel Density:          {pyc_solid_rel_density:.3f}\n"
-    f"[*] Solid Pycno Final Density:        {pyc_solid_final_density:.3f} g/cm^3"
+    f"[*] Solid Pycno Rel Measured Density: {pyc_solid_density:.3f} +- {pyc_solid_d_density:.3f}\n"
+    f"[*] Solid Pycno Rel Density:          {pyc_solid_rel_density:.3f} +- {pyc_solid_d_density_dr:.3f}\n"
+    f"[*] Solid Pycno Final Density:        {pyc_solid_final_density:.3f} +- {pyc_solid_d_density_d:.3f} g/cm^3"
 )
 cprint("---*---*---*---*---*---", Color.CYAN)
 
@@ -232,10 +240,17 @@ dH2OT_2 = 0.99997
 pyc_liquid_density = (pyc_liquid_mean_m3 - pyc_liquid_mean_m1) / (pyc_liquid_mean_m2 - pyc_liquid_mean_m1)
 pyc_liquid_rel_density = pyc_liquid_density * fT_2 * fArch_2
 pyc_liquid_final_density  = pyc_liquid_rel_density * dH2OT_2
+# Density uncertainty
+d_drm_dm1 = abs((pyc_liquid_mean_m3 - pyc_liquid_mean_m2) / ((pyc_liquid_mean_m2 - pyc_liquid_mean_m1)**2))
+d_drm_dm2 = abs((pyc_liquid_mean_m3 - pyc_liquid_mean_m1) / ((pyc_liquid_mean_m2 - pyc_liquid_mean_m1)**2))
+d_drm_dm3 = abs(1 / (pyc_liquid_mean_m2 - pyc_liquid_mean_m1))
+pyc_liquid_d_density = (d_drm_dm1 * pyc_liquid_error_m1) + (d_drm_dm2 * pyc_liquid_error_m2) + (d_drm_dm3 * pyc_liquid_error_m3)
+pyc_liquid_d_rel_density = pyc_liquid_d_density * fT_2 * fArch_2
+pyc_liquid_d_final_density = pyc_liquid_d_rel_density * dH2OT_2
 print(
-    f"[*] Solid Pycno Rel Measured Density: {pyc_liquid_density:.3f}\n"
-    f"[*] Solid Pycno Rel Density:          {pyc_liquid_rel_density:.3f}\n"
-    f"[*] Solid Pycno Final Density:        {pyc_liquid_final_density:.3f} g/cm^3"
+    f"[*] Liquid Pycno Rel Measured Density: {pyc_liquid_density:.3f} +- {pyc_liquid_d_density:.3f}\n"
+    f"[*] Liquid Pycno Rel Density:          {pyc_liquid_rel_density:.3f} +- {pyc_liquid_d_rel_density:.3f}\n"
+    f"[*] Liquid Pycno Final Density:        {pyc_liquid_final_density:.3f} +- {pyc_liquid_d_final_density:.3f} g/cm^3"
 )
 cprint("---*---*---*---*---*---", Color.CYAN)
 
