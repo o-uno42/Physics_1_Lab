@@ -2,7 +2,6 @@
 
 Experimental data processing, linear uncertainty propagation, and systematic error correction for the Physics 1 Laboratory.
 
-```markdown
 ## Requirements
 
 - Python 3.10+
@@ -10,7 +9,6 @@ Experimental data processing, linear uncertainty propagation, and systematic err
 
 ```bash
 pip install numpy
-
 ```
 
 ## Project Structure
